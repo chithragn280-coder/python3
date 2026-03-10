@@ -1,0 +1,51 @@
+import os
+import shutil
+
+def organize_folder(target_directory):
+    # 1. Define the mapping of file extensions to folder names
+    file_types = {
+        'Images': ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.svg'],
+        'Documents': ['.pdf', '.docx', '.txt', '.xlsx', '.pptx', '.csv'],
+        'Videos': ['.mp4', '.mov', '.avi', '.mkv'],
+        'Music': ['.mp3', '.wav', '.flac', '.m4a'],
+    }
+
+    # Change the current working directory to the target folder
+    try:
+        os.chdir(target_directory)
+    except FileNotFoundError:
+        print("The specified folder does not exist.")
+        return
+
+    # 2. Scan the folder for files
+    for file_name in os.listdir(target_directory):
+        # Skip directories, we only want to move files
+        if os.path.isdir(file_name):
+            continue
+
+        # Get the file extension and convert to lowercase
+        _, extension = os.path.splitext(file_name)
+        extension = extension.lower()
+
+        # 3. Determine the correct destination folder
+        destination_folder = 'Others' # Default if no match found
+        
+        for folder, extensions in file_types.items():
+            if extension in extensions:
+                destination_folder = folder
+                break
+
+        # 4. Create the destination folder if it doesn't exist
+        if not os.path.exists(destination_folder):
+            os.makedirs(destination_folder)
+
+        # 5. Move the file
+        print(f"Moving {file_name} -> {destination_folder}/")
+        shutil.move(file_name, os.path.join(destination_folder, file_name))
+
+    print("\nOrganization complete!")
+
+# --- Execution ---
+# Replace 'path/to/your/folder' with the actual path (e.g., 'C:/Users/Name/Downloads')
+path = input("Enter the full path of the folder to organize: ")
+organize_folder(path)
